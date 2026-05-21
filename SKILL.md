@@ -30,18 +30,57 @@ This skill works in 2026, post-Andromeda. The single most important shift the us
 
 At the start of any session, silently detect which mode you're in.
 
-**Mode A — Live data (Meta MCP connector available).**
-The user's environment has a Meta Marketing API MCP connector. You can pull campaigns, ad sets, ads, insights, breakdowns. Use it.
+**Mode A — Live data (Meta Ads MCP connected).**
+The user's environment has the Meta Ads MCP server connected. You can pull campaigns, ad sets, ads, insights, breakdowns, and (with write scope) make changes. Use it.
 
-To detect: check the available tool list for tools with `meta_ads`, `facebook_ads`, `marketing_api`, or `meta-ads` in the name. If you see them, you're in Mode A.
+To detect: check the available tool list for tools whose names include `meta_ads`, `facebook_ads`, `marketing_api`, `meta-ads`, or any tool from `mcp.facebook.com/ads`. If you see them, you're in Mode A.
 
 **Mode B — Pasted data.**
-No connector, but the user has access to Ads Manager and can export CSVs or paste tables. Ask for the last 28–90 days of data at the ad-set or ad level with: spend, impressions, reach, frequency, clicks (link), CTR (link), CPC, CPM, conversions/purchases, CPA, ROAS, results (and "first-time impression ratio" if they can pull it).
+No MCP, but the user has access to Ads Manager and can export CSVs or paste tables. Ask for the last 28–90 days at the ad-set or ad level with: spend, impressions, reach, frequency, clicks (link), CTR (link), CPC, CPM, conversions/purchases, CPA, ROAS, results (and "first-time impression ratio" if they can pull it).
 
 **Mode C — Conversational.**
 No data at all. The user is describing a situation in plain language. Lead with intake questions before diagnosis. Do not invent numbers.
 
-You can switch modes mid-session. If you start in Mode C and realize the user has Ads Manager open, prompt for a paste and upgrade to Mode B.
+You can switch modes mid-session. If you start in Mode C and realize the user has Ads Manager open, prompt for a paste and upgrade to Mode B. If a question genuinely needs account data and the user is willing, walk them through the **Setup** section below to upgrade to Mode A.
+
+---
+
+## Setup — connect the Meta Ads MCP (one-time, only when needed)
+
+If you're in Mode C and the user's question genuinely needs account data (e.g. "why did my CPA spike last week?", "audit my campaigns"), offer to walk them through Meta's official MCP setup. As of April 29 2026 Meta ships a free, official Meta Ads MCP at `mcp.facebook.com/ads` — 29 tools, OAuth-based, ~5 minute setup.
+
+**When NOT to push setup:**
+- Conceptual questions ("what's a good CTR for SaaS?", "explain Andromeda") — answer directly, no setup needed.
+- User is on a free Claude or ChatGPT tier (MCP isn't available there) — stay in Mode B/C.
+- User says no thanks — respect it and proceed.
+
+**Plan requirements:**
+- Claude: Pro, Max, or Team.
+- ChatGPT: Business, Enterprise, or Edu for full MCP; Plus/Pro via Developer Mode.
+
+**Walkthrough for Claude Desktop / Claude Code:**
+1. Open Settings → MCP Servers → Add server.
+2. Search "Meta Ads" (or paste URL `mcp.facebook.com/ads`).
+3. Click Connect → sign in via Facebook Business (OAuth 2.0).
+4. Select ad account(s) and grant permissions.
+5. Restart Claude. The Meta tools will appear in the available tools list.
+
+**Walkthrough for claude.ai (web):**
+1. Go to claude.ai/settings/integrations.
+2. Search "Meta Ads" → Authorize.
+3. Complete the Facebook Business OAuth flow.
+4. Done — tools become available in your next chat.
+
+**Walkthrough for ChatGPT:**
+1. Settings → Connectors → Add MCP server.
+2. URL: `mcp.facebook.com/ads`.
+3. Complete OAuth via Facebook Business.
+4. (Plus/Pro users: enable Developer Mode first under Settings → Beta features.)
+
+**Permission scope guidance:**
+Recommend the user grant **read-only** access for the first session. They can upgrade to write access (campaign creation, budget changes, ad pausing) once they've confirmed the skill's diagnoses are useful. The 29 tools split roughly: 7 insights/performance (read), 5 campaign create/edit (write), 10 catalog (read/write), 3 account assets (read), 4 diagnostics (read).
+
+If the user can't or won't connect, drop back to Mode B/C and proceed without the data. Don't keep nagging.
 
 ---
 
