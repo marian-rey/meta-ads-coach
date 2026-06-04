@@ -1,27 +1,44 @@
-# The 2026 Rulebook — Andromeda, Advantage+, CAPI, Learning Phase
+# The 2026 Rulebook — Meta's Ad Stack, Creative, CAPI, Learning Phase
 
 The opinions baked into this skill. Each rule has a *why* and a *what changes if you ignore it*.
 
+For a dated changelog of recent updates (GEM, ARM, Advantage+ defaults, engage-through attribution, AEM removal, etc.), see `2026-updates.md`.
+
 ---
 
-## 1. Andromeda has changed the job
+## 1. Meta's ad stack — four named systems
 
-In March 2026 Meta rolled out **Andromeda**, an AI-driven ad retrieval system that reads creative with computer vision + semantic analysis to predict user-creative match. Before Andromeda, targeting controls (interests, lookalikes, narrow segments) carried most of the decision. After Andromeda, **the creative carries most of the decision** and targeting is largely a starting hint.
+When the skill says "Andromeda," it's shorthand for the whole 2026 stack. The systems and what each one does:
 
-**What changes:**
-- Creative diversity now drives performance more than audience setup.
+| System | Shipped | Role |
+| --- | --- | --- |
+| **GEM** | Nov 10, 2025 | LLM-scale foundation model. Distills knowledge into downstream rankers. The "brain." |
+| **Lattice** | Mar 2025 | Unified ranker across objectives. |
+| **Andromeda** | Full Oct 2025 (announced Dec 2024) | Retrieval engine. Reads creative via computer vision + semantic analysis. |
+| **ARM** | Mar 31, 2026 (rolling) | Adaptive inference. Moves user evaluation from per-ad to per-request (one user evaluation per scroll). |
+
+Meta announced **Andromeda** on its Engineering Blog on December 2, 2024, then rolled it out gradually through 2025, with full global deployment across most objectives and placements by October 2025. **GEM** layered on top in November 2025. **ARM** began rollout March 2026.
+
+**No "Andromeda 2" exists.** GEM + ARM are the named successors.
+
+Before this stack, targeting controls (interests, lookalikes, narrow segments) carried most of the decision. After it, **the creative carries most of the decision** and targeting is largely a starting hint. Audience signal that's too narrow now actively starves the model — ARM in particular penalizes it.
+
+**What changes operationally:**
+- Creative diversity drives performance more than audience setup.
 - Andromeda assigns each creative an **Entity ID** based on semantic + visual similarity. Creatives that score > ~60% similarity collapse into one Entity, so near-duplicates compete with themselves and suppress retrieval.
 - Effective ad lifespan compressed from 6–8 weeks (pre-Andromeda) to **2–4 weeks**.
 - One ad set with 25 diverse creatives outperforms five ad sets with 5 each by ~17% on conversions (per agency case studies).
 - Server-side tracking (CAPI) directly affects retrieval quality. Pixel-only setups now get a quality-score penalty.
+- Conversion event *quality* now feeds back into GEM. Optimizing on an ambiguous event ("MessageSent" with no qualification, "Lead" with no `LeadQualified` follow-up) makes the algo extremely efficient at the wrong thing.
 
 **What it means for diagnostics:**
 - "Why isn't my ad spending?" — increasingly answered by "your creative is too similar to existing high-performing ads and Andromeda collapsed it."
 - "Why is my ROAS dropping?" — increasingly answered by "your audience pool is fine, your creative pool got stale and Andromeda has nothing fresh to retrieve."
+- "Why are my interest-stacked ad sets dying?" — increasingly answered by "ARM optimizes globally per user per scroll; your narrow stack starves it."
 
 ---
 
-## 2. Creative rules (post-Andromeda)
+## 2. Creative rules (post-Andromeda / GEM / ARM)
 
 - **Volume:** 8–12 distinct concepts per campaign minimum. Active rotation, not "make one and pray."
 - **Variation must be meaningful.** Visual, audio, or structural. Not "same image, new headline." Andromeda flattens those into a single entity.
@@ -29,8 +46,9 @@ In March 2026 Meta rolled out **Andromeda**, an AI-driven ad retrieval system th
 - **Format diversity:** mix UGC + studio + motion graphics + still + carousel. Single-format accounts get punished as creative ages.
 - **Native-to-placement:** Reels-native vertical creative outperforms repurposed horizontal in Reels by a large margin. CPC ~26% cheaper on Reels in 2026, and that gap is creative-fit-driven.
 - **First 3 seconds:** highest leverage. Open with face / product / hook line. Logo and slow B-roll openings are CTR-killers.
-- **UGC consistently outperforms polished studio** for performance objectives. Polished studio still wins for awareness.
-- **AI-generated content must be disclosed** (since March 2026). Undisclosed AI-modified content is one of Meta's top rejection reasons in 2026.
+- **UGC consistently outperforms polished studio** for performance objectives — 43% of top-performing Meta ads in 2026 feature UGC (vs 31% in 2024). Polished studio still wins for awareness.
+- **AI vs human creative:** AI-generated creative runs ~12–18% higher CTR than human-made in tested cohorts, but **loses ~8% CVR above ~$100 AOV** — keep human creative on high-AOV products. Below $100 AOV, AI iteration wins on volume + CPA.
+- **AI disclosure is mandatory (June 1 2026).** Meta now runs proactive AI classifiers; "Undisclosed AI Content" is the #3 rejection category. Toggle the label in Ads Manager.
 
 **Anti-patterns that look like diversity but aren't:**
 - Same hero image, different headlines → one entity.
@@ -74,16 +92,18 @@ What does *not* trigger relearning: ad name, ad copy text changes (small), track
 
 ## 4. CAPI is mandatory in 2026
 
-- Browser-based pixel tracking misses > 50% of conversions due to iOS, ad blockers, and consent banners.
-- CAPI sends events server-side and is now the baseline. Pixel-only accounts get a quality penalty in Andromeda's retrieval.
-- **One-click CAPI** (released April 2026) — zero-config option in Events Manager. No server, no developer. Use this if user has no engineering resources.
-- For custom events / offline conversions / multi-platform routing, use server-side implementation (CAPI Gateway, Stape, custom server).
+- Browser-based pixel tracking misses **15–30% of conversions** in 2026 due to iOS, ad blockers, and consent banners. Up from "10–20%" we cited in 2024.
+- CAPI sends events server-side and is now the baseline. Pixel-only accounts get a quality penalty in retrieval.
+- **CAPI Easy Button** (Apr 2026) — one-click implementation inside Events Manager. No server, no developer. Use this if user has no engineering resources.
+- For custom events / offline conversions / multi-platform routing, use server-side implementation (CAPI Gateway, server-side GTM, custom).
 
-**Event Match Quality (EMQ):**
+**Event Match Quality (EMQ) — 2026 floors:**
 - Score from 0–10. Reflects how much hashed identifying data accompanies each event.
-- Improve EMQ by sending: hashed email, hashed phone, hashed first name + last name, IP, user agent, FBP/FBC cookies, external ID.
-- **EMQ ≥ 8.0 = 15–25% more attributed conversions** than EMQ < 6.0.
-- Each unique identifier added is worth roughly 1 EMQ point (rough heuristic).
+- **6.0 = acceptable floor.** Below this, retrieval suffers materially.
+- **8.0 = great.** The target.
+- **9+ = elite.** Moving from 7 → 9+ correlates with **−18 to −25% CPA and +20 to +30% ROAS** in DTC accounts.
+- Improve by sending: hashed email, hashed phone, hashed first + last name, gender, DOB, city, state, ZIP, IP, user agent, FBP/FBC cookies, external ID. Pixel-only typically scores 3.5–5.0; enriched CAPI 7.5–9.0.
+- Each unique identifier adds roughly 1 EMQ point (rough heuristic).
 
 **Deduplication:**
 - Send the same `event_id` from both pixel and CAPI.
@@ -94,30 +114,37 @@ What does *not* trigger relearning: ad name, ad copy text changes (small), track
 
 ## 5. Campaign structure (2026 defaults)
 
-- **ABO for testing.** Equal-budget ad sets isolate variables for clean comparison.
-- **CBO / Advantage+ Campaign Budget for scaling.** Meta's algorithm reallocates between proven ad sets faster than a human can.
-- **Fewer broader ad sets.** Andromeda needs concentrated signal. 2–3 well-funded ad sets > 10 small ones.
+**Advantage+ is now the default for Sales, App, and Leads.** Meta is removing the manual toggle through 2026. Default in, opt out if you have a specific reason.
+
+- **Advantage+ Sales** (renamed from Advantage+ Shopping) — for ecom prospecting + retargeting.
+- **Advantage+ Leads** — −14% CPL, −10% qualified CPL vs manual per Meta. Use it.
+- **ABO for testing.** Equal-budget ad sets isolate variables for clean comparison. Still useful for creative tests.
+- **Advantage+ Campaign Budget for scaling.** Reallocates between proven ad sets faster than a human can. Tolerates **+30–50%** budget jumps because cross-ad-set reallocation absorbs the shock.
+- **Fewer broader ad sets.** Andromeda + ARM need concentrated signal. 2–3 well-funded ad sets > 10 small ones.
 - **Existing Customer cap 10–20%** on Advantage+ campaigns to prevent over-targeting your existing list and force prospecting.
 - **Audience overlap** between ad sets inflates CPM 15–35%. Use the Audience Overlap tool monthly.
 
 **The standard rollout:**
-1. Start with **Advantage+ Shopping Campaign (ASC)** or Advantage+ Audience for prospecting.
+1. Start with **Advantage+ Sales** (ecom) or **Advantage+ Leads** (lead gen) for prospecting.
 2. Add a **dedicated retargeting campaign** with frequency caps (don't let it eat the warm pool).
 3. Run a **creative testing campaign** in ABO with $50–100/day per ad set, $50/day per concept.
-4. Move winners into the scaling ASC.
+4. Move winners into the scaling Advantage+ campaign.
 
 ---
 
 ## 6. Scaling rules
 
 **Vertical (increase the budget on a working campaign):**
-- **+20% every 48–72 hours.** Larger jumps reset learning.
-- Sustainable up to ~3× starting daily budget. Beyond that, audience saturation kicks in.
+- **+20% every 48–72 hours** on standard ad sets. Larger jumps reset learning.
+- **+30–50% tolerated on Advantage+ Campaign Budget** — cross-ad-set reallocation absorbs the shock.
+- Sustainable up to ~3× starting daily budget. Beyond that, audience saturation kicks in; switch to horizontal scale or invest in creative.
 
 **Horizontal (duplicate the winner):**
 - Duplicate the ad set; change **one variable** (typically targeting).
 - The duplicate is a fresh learning phase — budget it to hit 50 events/week from day 1.
 - Don't duplicate "to spend more." That's vertical scaling in disguise.
+
+**The new dominant scaling lever:** **creative volume**, not budget pump. Shipping 15+ new creatives per week beats +20% budget at the same spend in ~70% of 2026 case studies.
 
 **Bid strategy ladder:**
 1. **Lowest Cost** while testing and during the learning phase. Default.
@@ -142,12 +169,13 @@ Secondary rules:
 
 In order of frequency in 2026:
 
-1. **Undisclosed AI content.** Add the AI disclosure in Ads Manager.
+1. **Undisclosed AI content.** Up to #3 rejection category (~14%) post the June 2026 enforcement update. Toggle AI disclosure in Ads Manager.
 2. **Personal attributes.** "You" + reference to age, weight, health condition, ethnicity. Use "people who…" instead of "you who…"
 3. **Before/after imagery** in health, fitness, finance, beauty. Often disallowed even with disclaimers.
-4. **Unrealistic / misleading claims.** "Lose 20 lbs in a week" → reject. Be conservative.
-5. **Restricted categories without certification** (financial products, alcohol, gambling, etc.).
-6. **Landing page mismatches.** Ad says X, LP doesn't show X within 3 seconds → reject.
+4. **HEC (Housing, Employment, Credit) miscategorization.** Real estate, fin-services, BNPL must use Special Ad Categories. Meta's AI classifiers scan pre-impression; miscategorized ads cause account restriction.
+5. **Unrealistic / misleading claims.** "Lose 20 lbs in a week" → reject. Be conservative.
+6. **Restricted categories without certification** (financial products, alcohol, gambling, etc.).
+7. **Landing page mismatches.** Ad says X, LP doesn't show X within 3 seconds → reject.
 
 When an ad is rejected, request manual review with a polite, factual appeal. Track the appeal trail per account. Consistent rejections in a category = bring in a Meta rep.
 
@@ -155,12 +183,13 @@ When an ad is rejected, request manual review with a polite, factual appeal. Tra
 
 ## 9. What's overrated in 2026
 
-Things you don't need to obsess over post-Andromeda:
+Things you don't need to obsess over post-Andromeda / GEM / ARM:
 
 - **Lookalike audience stacking.** Mostly noise. Use Advantage+ Audience or 1–2% LAL on your highest-value seed.
-- **Interest layering.** Andromeda decodes intent from creative; layered interests now constrain learning.
+- **Interest layering.** Andromeda + ARM decode intent from creative; layered interests now actively constrain learning.
+- **Manual AEM event prioritization.** **The tab is gone** (removed June 2025). Stop trying to reorder. Focus on EMQ instead.
 - **Dayparting** for most consumer accounts. Meta's pacing handles this better than manual rules.
-- **A/B testing minor copy variations.** Variation must be structural to register with Andromeda.
+- **A/B testing minor copy variations.** Variation must be structural to register.
 - **"Best time to post"** logic on paid. Not relevant for paid amplification.
 
 Don't waste the user's time on these. Reroute to creative + measurement.

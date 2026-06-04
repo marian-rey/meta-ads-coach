@@ -15,7 +15,68 @@ Use these to anchor "high" and "low" when diagnosing. Numbers come from aggregat
 | CPA                    | $38.17  | Median across all industries                     |
 | Frequency (healthy)    | 1.8–2.8 | > 3.0 in 7d = fatigue signal                     |
 | First-time impression  | > 50%   | Below = audience saturated                       |
-| EMQ (Event Match Q.)   | ≥ 8.0   | Target. Each point ≈ 2–4% more attributed convs |
+| EMQ (Event Match Q.)   | 6.0 / 8.0 / 9+ | Acceptable floor / great / elite. 7→9+ ≈ −18 to −25% CPA |
+
+---
+
+## Creative diagnostics (2026)
+
+Use these alongside flow **F11** to localize whether a creative is failing at the hook, the hold, the click, or the landing page.
+
+### Hook rate (3s video plays / impressions), by placement
+
+| Placement | Weak | Average | Good | Elite |
+| --- | --- | --- | --- | --- |
+| **Reels** | <20% | 25–28% | 28–35% | 35%+ |
+| **Stories** | <18% | 20–25% | 22–30% | 30%+ |
+| **Feed** | <15% | 18–22% | 20–28% | 28%+ |
+
+Reels run 5–10 pts higher than Feed (full-screen, sound-on default). On Feed, <15% rarely scales profitably.
+
+### Retention curve (Reels, 15–30s creative)
+
+A healthy curve hits these thresholds:
+
+| Milestone | Floor (healthy) | Strong | Scale-ready |
+| --- | --- | --- | --- |
+| 3s view rate | ≥25% | ≥35% | ≥50% |
+| 15s view rate (short Reels) | ≥70% | ≥80% | ≥90% |
+| 50% completion | ≥40% | ≥50% | ≥60% |
+| 75% completion | ≥25% | ≥35% | ≥45% |
+| 100% completion | ≥15% | ≥25% | ≥35% |
+
+Average watch time sweet spot: **8–16s on 30–40s Reels** drives strongest engagement. Engagement floor: Facebook Reels avg 2.2%, IG Reels 1.2–1.5%.
+
+### Click-to-LPV ratio (Landing Page Views / Link Clicks)
+
+| Ratio | Read |
+| --- | --- |
+| 90%+ | Healthy. Page loads, no friction. |
+| 80–90% | Acceptable. Some friction (mobile, redirects, AN). |
+| 70–80% | ⚠️ Investigate page load time, redirects, Audience Network. |
+| <70% | 🛑 Strip Audience Network. Check page load on 4G (<2.5s target). Not a creative problem. |
+
+### Hook formats — what's working in 2026 vs fatigued
+
+| Hook family | 2026 status |
+| --- | --- |
+| Visual pattern interrupt (zoom, color flash, screen fill) | **Winning** |
+| Result-first / before-after | **Winning** |
+| Direct-question / info-gap ("Did you know…", "What if…") | **Winning** |
+| Controversy / contrarian ("X is dead", "Stop doing X") | **Winning** |
+| POV talking-head + product sound | **Still working** (dominant in beauty/wellness) |
+| "I just discovered…" | **Fatigued** |
+| "Stop scrolling if…" | **Fatigued** |
+| AI face-swap hooks | **Declining** |
+
+### UGC vs polished, AI vs human
+
+- **43% of top-performing Meta ads in 2026 feature UGC** (vs 31% in 2024).
+- UGC outperforms brand creative by **+48% CTR, −26% CPA** in tested cohorts.
+- AI UGC matches human UGC CTR (1.5–3% on Meta) with good scripts.
+- AI's edge is volume — 20 variants vs 3 → up to −31% CPA mechanically.
+- **AI loses ~8% CVR above ~$100 AOV** — keep human creative on high-AOV products.
+- Practical 2026 split: ~20% budget on human "hero" UGC, ~80% on AI iteration variants of validated angles.
 
 ---
 
